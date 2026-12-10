@@ -173,9 +173,9 @@ K.level=o=>{const x=K.obj[o]||{e:0,h:0};return x.h?1:x.e?2:3};
 K.pausa=(titulo,pregunta)=>new Promise(res=>{if(!K.taller)return res();const d=document.createElement('div');d.className='taller-pausa';d.innerHTML=`<div class="box"><div class="small">Pausa para la sala</div><h3>${titulo}</h3><p>${pregunta}</p><button class="btn t">Continuar</button></div>`;document.body.appendChild(d);d.querySelector('button').onclick=()=>{d.remove();res()};d.querySelector('button').focus()});
 /* intro con nombre */
 K.intro=function(o){document.body.classList.add('pre');const d=document.createElement('div');d.className='intro';d.innerHTML=`<div class="box"><div class="small">${o.kicker}</div><h1>${o.title}</h1>${o.text}
- <form>${K.taller?'<p class="small">Modo taller: se juega en grupo, con pausas para debatir.</p>':`<label for="nm"><b>Nombre y apellidos</b></label><input type="text" id="nm" autocomplete="name" required><p class="small">La clave de la sala se genera con este nombre. Escríbelo igual en todas las salas.</p>`}
+ <form>${o.noName?'':K.taller?'<p class="small">Modo taller: se juega en grupo, con pausas para debatir.</p>':`<label for="nm"><b>Nombre y apellidos</b></label><input type="text" id="nm" autocomplete="name" required><p class="small">La clave de la sala se genera con este nombre. Escríbelo igual en todas las salas.</p>`}
  <button class="btn t">${o.cta}</button></form></div>`;document.body.appendChild(d);
- d.querySelector('form').onsubmit=e=>{e.preventDefault();const n=K.taller?'Sala':d.querySelector('#nm').value.trim();if(n.length<3){K.toast('Escribe tu nombre','bad');return}K.name=n;d.remove();document.body.classList.remove('pre');K.audioStart();K.titleCard(o.kicker,o.title);o.start(n)};};
+ d.querySelector('form').onsubmit=e=>{e.preventDefault();const n=o.noName||K.taller?'Sala':d.querySelector('#nm').value.trim();if(n.length<3){K.toast('Escribe tu nombre','bad');return}K.name=n;d.remove();document.body.classList.remove('pre');K.audioStart();K.titleCard(o.kicker,o.title);o.start(n)};};
 /* fin de sala */
 K.finish=function(sala,o){K.closeFx(sala,o);const p={r:K.state.r,c:K.state.c,t:K.state.t,d:K.state.d,l:o.levels,f:o.flags||0};const key=K.makeKey(K.name,sala,p);
  window.onbeforeunload=null;
@@ -199,6 +199,7 @@ K.sfx=function(kind){if(!K.snd.on)return;const a=ac();if(!a)return;const t=a.cur
  const nz=(st,d,v,fq,type='lowpass')=>{const s=a.createBufferSource();s.buffer=noiseBuf(a);const f=a.createBiquadFilter();f.type=type;f.frequency.value=fq;const g=a.createGain();g.gain.setValueAtTime(v,t+st);g.gain.exponentialRampToValueAtTime(.0001,t+st+d);s.connect(f);f.connect(g);g.connect(a.destination);s.start(t+st);s.stop(t+st+d+.05)};
  if(kind==='ok'){tone(659,0,.22,'sine',.06);tone(988,.1,.34,'sine',.05)}
  else if(kind==='bad'){tone(233,0,.28,'triangle',.06);tone(196,.1,.34,'triangle',.05)}
+ else if(kind==='notif'){tone(1046,0,.12,'sine',.06);tone(1568,.11,.22,'sine',.05)}
  else if(kind==='tick'){tone(900,0,.05,'square',.015)}
  else if(kind==='pop'){tone(540,0,.09,'sine',.045,760)}
  else if(kind==='whoosh'){nz(0,.55,.5,900,'bandpass')}
@@ -341,10 +342,10 @@ function s3(){step=2;steps();K.$('#ttl').textContent='¿Hay que justificarla?';c
  <p>1) Marca el umbral en la regla. 2) Decide:</p><div class="row"><button class="btn ghost" id="u1">Exige justificación</button><button class="btn ghost" id="u0">No la exige</button></div><div id="fb"></div>`;
  K.$('#u1').onclick=()=>dec3(1);K.$('#u0').onclick=()=>dec3(0)}
 function dec3(ex){const f=fb();if(thr==null)return K.toast('Primero marca el umbral en la regla','bad');
- if(thr===5&&ex){K.apply({r:-3});K.note(f,'Correcto. En empresas de 100 o más personas la justificación se exige a partir del 5 % (Estatuto de los Trabajadores, art. 28.3, en la redacción del Real Decreto-ley 39/2026). Con un 8 %, Norvia tiene que justificarla.','ok');next(f,s4);return}
+ if(thr===5&&ex){K.apply({r:-3});K.note(f,'Correcto. En empresas de 100 o más personas la justificación se exige a partir del 5 % (Estatuto de los Trabajadores, art. 28.3, en la redacción del Real Decreto-ley 39/2026). Con un 9 %, Norvia tiene que justificarla.','ok');next(f,s4);return}
  t3++;K.err('OA1');K.apply({d:1});if(t3>=2)K.help('OA1');
- K.note(f,thr===25?'El 25 % es el umbral general. Norvia tiene 180 personas: en empresas de 100 o más el umbral baja.':thr===10?'El 10 % no es un umbral de la norma. Piensa en el tamaño de Norvia.':!ex?'Con el umbral bien colocado, el 8 % de Norvia queda por encima: sí exige justificación.':'Revisa el umbral.','bad');
- if(t3>=2){thr=5;s3();K.note(fb(),'Umbral: 5 % por tener 100 o más personas. Con un 8 %, Norvia tiene que justificar la diferencia.');next(fb(),s4)}}
+ K.note(f,thr===25?'El 25 % es el umbral general. Norvia tiene 180 personas: en empresas de 100 o más el umbral baja.':thr===10?'El 10 % no es un umbral de la norma. Piensa en el tamaño de Norvia.':!ex?'Con el umbral bien colocado, el 9 % de Norvia queda por encima: sí exige justificación.':'Revisa el umbral.','bad');
+ if(t3>=2){thr=5;s3();K.note(fb(),'Umbral: 5 % por tener 100 o más personas. Con un 9 %, Norvia tiene que justificar la diferencia.');next(fb(),s4)}}
 /* ---- 4 · simulador ---- */
 const MODES=[['actual','Mantener el criterio actual: lo cobra quien tiene «disponibilidad total»'],['guardia','Pagar por guardia realizada, con un importe por guardia'],['prorrateo','Pagarlo en proporción a la jornada a quien hace guardias'],['eliminar','Eliminar el complemento para todo el mundo'],['paga','Mantenerlo y compensar con una paga a las mujeres afectadas']];
 let mode='actual',imp=450,rlt=false,t4=0;
